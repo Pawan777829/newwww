@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Donations | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <style>:root { --bg-sidebar: #1e1a4a; }</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-logo" style="background:linear-gradient(135deg,#4338ca,#6366f1)">🤝</div><div class="sidebar-brand-text"><h6>Campus Saathi</h6><small>Admin Portal</small></div></div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Management</span>
+      <a href="admin-dashboard.html" class="nav-link-item"><div class="nav-icon">📊</div> Dashboard</a>
+      <a href="admin-complaints.html" class="nav-link-item"><div class="nav-icon">📋</div> Complaints</a>
+      <a href="admin-suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="admin-donations.html" class="nav-link-item active"><div class="nav-icon">📦</div> Donations</a>
+      <a href="admin-notifications.html" class="nav-link-item"><div class="nav-icon">🔔</div> Notifications</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar"><div class="avatar-circle" style="background:linear-gradient(135deg,#4338ca,#6366f1)">🛡️</div><div><div class="user-name user-display-name">Admin</div></div></div>
+      <button onclick="authModule.adminLogout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">📦 Donation Submissions</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="card">
+        <div class="card-header-custom">
+          <span>All Donation Listings</span>
+          <span id="don-count" class="badge-pill badge-info">Loading...</span>
+        </div>
+        <div class="card-body-custom" style="padding:0">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead><tr><th>Item</th><th>Category</th><th>Donor</th><th>Contact</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+              <tbody id="donations-tbody"><tr><td colspan="7" style="text-align:center;padding:40px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+  requireAdmin();
+  populateUserInfo();
+  initSidebar();
+
+  const catIcons = { books:'📚', clothes:'👕', study_materials:'✏️', electronics:'💻', other:'📦' };
+  const statusColors = { available: 'var(--success)', claimed: 'var(--accent)', fulfilled: '#9ca3af' };
+
+  async function loadDonations() {
+    try {
+      const res = await API.Donations.all();
+      const donations = res.donations || [];
+      document.getElementById('don-count').textContent = donations.length + ' total';
+      const tbody = document.getElementById('donations-tbody');
+      if (!donations.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">No donations submitted yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = donations.map(d => `
+        <tr>
+          <td>
+            <span style="font-size:20px;margin-right:6px">${catIcons[d.item_category]||'📦'}</span>
+            <strong style="font-size:13px">${d.item_name}</strong><br>
+            <small style="color:var(--text-muted)">${d.description.substring(0,60)}...</small>
+          </td>
+          <td><span class="badge-pill badge-info" style="font-size:11px">${d.item_category.replace('_',' ')}</span></td>
+          <td>
+            <div style="font-size:13px;font-weight:600">${d.donor_name||d.contact_name}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${d.roll_number||''}</div>
+          </td>
+          <td style="font-size:12px">
+            <div>${d.contact_email}</div>
+            ${d.contact_phone ? `<div style="color:var(--text-muted)">${d.contact_phone}</div>` : ''}
+          </td>
+          <td><span style="color:${statusColors[d.status]||'#9ca3af'};font-weight:700;font-size:13px;text-transform:capitalize">${d.status}</span></td>
+          <td style="font-size:12px;color:var(--text-muted)">${authModule.formatDate(d.created_at)}</td>
+          <td>
+            <select onchange="updateStatus(${d.id}, this.value)" class="form-control" style="font-size:12px;padding:6px 8px;width:110px">
+              <option value="available" ${d.status==='available'?'selected':''}>Available</option>
+              <option value="claimed" ${d.status==='claimed'?'selected':''}>Claimed</option>
+              <option value="fulfilled" ${d.status==='fulfilled'?'selected':''}>Fulfilled</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      document.getElementById('donations-tbody').innerHTML = '<tr><td colspan="7"><div class="alert alert-danger m-3">Failed to load donations</div></td></tr>';
+    }
+  }
+
+  async function updateStatus(id, status) {
+    try {
+      await API.Donations.updateStatus(id, status);
+      showToast('Donation status updated to ' + status, 'success');
+    } catch(err) { showToast(err.message, 'error'); }
+  }
+
+  loadDonations();
+</script>
+</body>
+</html>

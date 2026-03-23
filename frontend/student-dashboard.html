@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"/>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">🤝</div>
+      <div class="sidebar-brand-text">
+        <h6>Campus Saathi</h6>
+        <small>Your Campus Companion</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Main Menu</span>
+      <a href="student-dashboard.html" class="nav-link-item active">
+        <div class="nav-icon">🏠</div> Dashboard
+      </a>
+      <a href="complaints.html" class="nav-link-item">
+        <div class="nav-icon">📋</div> Report Issue
+      </a>
+      <a href="suggestions.html" class="nav-link-item">
+        <div class="nav-icon">💡</div> Suggestions
+      </a>
+      <a href="voting.html" class="nav-link-item">
+        <div class="nav-icon">🗳️</div> Voting
+      </a>
+      <a href="donations.html" class="nav-link-item">
+        <div class="nav-icon">📦</div> Donations
+      </a>
+      <a href="public-complaints.html" class="nav-link-item">
+        <div class="nav-icon">📢</div> Public Complaints
+      </a>
+        <div class="nav-icon">🔔</div> Notifications
+        <span class="nav-badge hidden" id="sidebar-notif-count">0</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar">
+        <div class="avatar-circle user-initials">?</div>
+        <div>
+          <div class="user-name user-display-name">Student</div>
+          <div class="user-role user-course"></div>
+        </div>
+      </div>
+      <button onclick="authModule.logout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px">
+        <i class="fas fa-sign-out-alt"></i> Logout
+      </button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">Student Dashboard</div>
+      </div>
+      <div class="header-right">
+        <a href="notifications.html" class="header-btn" id="notif-btn" title="Notifications">
+          <i class="fas fa-bell"></i>
+          <span class="badge-dot hidden" id="notif-dot"></span>
+        </a>
+        <div class="avatar-circle user-initials" style="cursor:default">?</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- Welcome Banner -->
+      <div style="background:linear-gradient(135deg,#1e40af,#0d9488);border-radius:16px;padding:24px 28px;margin-bottom:28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div>
+          <h2 style="color:#fff;margin-bottom:4px;font-size:22px">Welcome to Campus Saathi, <span class="user-display-name">Student</span>! 👋</h2>
+          <p style="color:rgba(255,255,255,0.7);margin:0;font-size:14px">Your smart companion for campus life and support</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <span class="sdg-badge sdg-4" style="font-size:12px">SDG 4</span>
+          <span class="sdg-badge sdg-10" style="font-size:12px">SDG 10</span>
+          <span class="sdg-badge sdg-16" style="font-size:12px">SDG 16</span>
+        </div>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="row g-3 mb-4" id="stats-row">
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-clipboard-list"></i></div>
+            <div class="stat-content">
+              <h3 id="stat-total">—</h3>
+              <p>Total Complaints</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon amber"><i class="fas fa-clock"></i></div>
+            <div class="stat-content">
+              <h3 id="stat-pending">—</h3>
+              <p>Pending Issues</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+            <div class="stat-content">
+              <h3 id="stat-resolved">—</h3>
+              <p>Resolved</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="stat-card">
+            <div class="stat-icon purple"><i class="fas fa-lightbulb"></i></div>
+            <div class="stat-content">
+              <h3 id="stat-suggestions">—</h3>
+              <p>My Suggestions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT COMPLAINTS + QUICK ACTIONS -->
+      <div class="row g-4">
+        <!-- Recent Complaints -->
+        <div class="col-lg-7">
+          <div class="card">
+            <div class="card-header-custom">
+              <span><i class="fas fa-history" style="color:#3b82f6;margin-right:8px"></i>My Recent Complaints</span>
+              <a href="complaints.html" class="btn btn-ghost btn-sm">View All</a>
+            </div>
+            <div class="card-body-custom" style="padding-top:12px">
+              <div id="complaints-list"><div class="loading-overlay"><div class="spinner"></div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions + Notifications -->
+        <div class="col-lg-5">
+          <div class="card mb-4">
+            <div class="card-header-custom">
+              <span>⚡ Quick Actions</span>
+            </div>
+            <div class="card-body-custom" style="padding-top:12px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                <a href="complaints.html" class="btn btn-primary btn-sm" style="padding:14px 10px;flex-direction:column;gap:6px;height:auto">
+                  <i class="fas fa-plus-circle fa-lg"></i>Report Issue
+                </a>
+                <a href="suggestions.html" class="btn btn-secondary btn-sm" style="padding:14px 10px;flex-direction:column;gap:6px;height:auto;background:var(--secondary)">
+                  <i class="fas fa-lightbulb fa-lg"></i>Suggest
+                </a>
+                <a href="voting.html" class="btn btn-sm" style="background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;padding:14px 10px;flex-direction:column;gap:6px;height:auto">
+                  <i class="fas fa-vote-yea fa-lg"></i>Vote
+                </a>
+                <a href="donations.html" class="btn btn-sm" style="background:linear-gradient(135deg,#059669,#10b981);color:#fff;padding:14px 10px;flex-direction:column;gap:6px;height:auto">
+                  <i class="fas fa-hand-holding-heart fa-lg"></i>Donate
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Notifications -->
+          <div class="card">
+            <div class="card-header-custom">
+              <span>🔔 Notifications</span>
+              <a href="notifications.html" class="btn btn-ghost btn-sm">View All</a>
+            </div>
+            <div id="notif-preview"><div class="loading-overlay"><div class="spinner"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  requireAuth();
+  populateUserInfo();
+  initSidebar();
+
+  async function loadDashboard() {
+    // Load complaints
+    try {
+      const res = await API.Complaints.my();
+      const complaints = res.complaints || [];
+      document.getElementById('stat-total').textContent = complaints.length;
+      document.getElementById('stat-pending').textContent = complaints.filter(c => c.status === 'pending').length;
+      document.getElementById('stat-resolved').textContent = complaints.filter(c => c.status === 'resolved').length;
+
+      const list = document.getElementById('complaints-list');
+      if (complaints.length === 0) {
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><h4>No complaints yet</h4><p>Report your first campus issue</p><a href="complaints.html" class="btn btn-primary btn-sm mt-2">Report Issue</a></div>`;
+      } else {
+        list.innerHTML = `<div class="table-wrapper"><table class="data-table"><thead><tr><th>Issue</th><th>Category</th><th>Status</th><th>Date</th></tr></thead><tbody>
+          ${complaints.slice(0, 5).map(c => `
+            <tr>
+              <td><strong style="font-size:13px">${c.title}</strong></td>
+              <td>${categoryBadge(c.category)}</td>
+              <td>${statusBadge(c.status)}</td>
+              <td style="font-size:12px;color:var(--text-muted)">${authModule.formatDate(c.created_at)}</td>
+            </tr>
+          `).join('')}
+        </tbody></table></div>`;
+      }
+    } catch(e) {
+      document.getElementById('complaints-list').innerHTML = '<div class="alert alert-warning">Could not load complaints.</div>';
+    }
+
+    // Load suggestions count
+    try {
+      const sRes = await API.Suggestions.my();
+      document.getElementById('stat-suggestions').textContent = (sRes.suggestions || []).length;
+    } catch(e) { document.getElementById('stat-suggestions').textContent = '0'; }
+
+    // Load notifications preview
+    try {
+      const nRes = await API.Notifications.my();
+      const notifs = (nRes.notifications || []).slice(0, 3);
+      const icons = { info: '📣', warning: '⚠️', success: '✅', urgent: '🚨' };
+      const colors = { info: 'rgba(59,130,246,0.12)', warning: 'rgba(245,158,11,0.12)', success: 'rgba(16,185,129,0.12)', urgent: 'rgba(239,68,68,0.12)' };
+      const notifContainer = document.getElementById('notif-preview');
+      if (notifs.length === 0) {
+        notifContainer.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:14px">No notifications yet</div>`;
+      } else {
+        notifContainer.innerHTML = notifs.map(n => `
+          <div class="notification-item ${n.is_read ? '' : 'unread'}">
+            <div class="notif-icon" style="background:${colors[n.type]||colors.info}">${icons[n.type]||'📣'}</div>
+            <div class="notif-body">
+              <div class="notif-title">${n.title}</div>
+              <div class="notif-time">${authModule.timeAgo(n.created_at)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      const unread = (nRes.notifications || []).filter(n => !n.is_read).length;
+      if (unread > 0) {
+        document.getElementById('notif-dot').classList.remove('hidden');
+        const sc = document.getElementById('sidebar-notif-count');
+        sc.textContent = unread;
+        sc.classList.remove('hidden');
+      }
+    } catch(e) {}
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

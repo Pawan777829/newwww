@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Campus Saathi - Smart SDG-Based Campus Support System - Empowering students through SDG 4, 10 and 16"/>
+  <title>Campus Saathi | Smart Campus Support</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    body { background: #0f172a; color: #e2e8f0; font-family: var(--font-body); }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e2b4a 40%, #0d1a3a 100%);
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -200px;
+      right: -200px;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59,130,246,0.15) 0%, transparent 70%);
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -200px;
+      left: -100px;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(13,148,136,0.12) 0%, transparent 70%);
+    }
+
+    .hero-content { position: relative; z-index: 2; }
+
+    .sdg-badges-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
+
+    .hero-title {
+      font-size: clamp(32px, 5vw, 58px);
+      font-family: var(--font-heading);
+      font-weight: 800;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff 0%, #93c5fd 60%, #5eead4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      color: rgba(255,255,255,0.65);
+      max-width: 540px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+
+    .btn-hero-primary {
+      padding: 14px 32px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 30px rgba(59,130,246,0.4);
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(59,130,246,0.5);
+      color: #fff;
+    }
+
+    .btn-hero-secondary {
+      padding: 14px 32px;
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(255,255,255,0.15);
+      border-color: rgba(255,255,255,0.4);
+      color: #fff;
+      transform: translateY(-3px);
+    }
+
+    /* Visual card on right side */
+    .hero-visual {
+      perspective: 1000px;
+    }
+
+    .dashboard-preview {
+      background: rgba(255,255,255,0.05);
+      backdropFilter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 24px;
+      transform: rotateY(-5deg) rotateX(3deg);
+      transition: transform 0.5s ease;
+    }
+
+    .dashboard-preview:hover {
+      transform: rotateY(0deg) rotateX(0deg);
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .preview-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .preview-stat {
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .preview-stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .preview-number {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .preview-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+    /* Stats strip */
+    .stats-strip {
+      background: rgba(255,255,255,0.04);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 48px 0;
+    }
+
+    .stat-strip-item { text-align: center; }
+    .stat-strip-number {
+      font-size: 42px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+    }
+    .stat-strip-label { color: rgba(255,255,255,0.5); font-size: 14px; margin-top: 4px; }
+
+    /* Features Section */
+    .features-section { padding: 80px 0; }
+
+    .section-title {
+      font-size: 36px;
+      font-family: var(--font-heading);
+      font-weight: 800;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.55);
+      font-size: 18px;
+      max-width: 580px;
+      margin: 0 auto 52px;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 28px 24px;
+      height: 100%;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(59,130,246,0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 18px;
+    }
+
+    .feature-card h4 { color: #fff; font-size: 18px; margin-bottom: 10px; }
+    .feature-card p { color: rgba(255,255,255,0.55); font-size: 14px; line-height: 1.6; margin: 0; }
+
+    /* SDG Section */
+    .sdg-section { padding: 80px 0; background: rgba(255,255,255,0.02); }
+
+    .sdg-card {
+      border-radius: 16px;
+      padding: 32px 24px;
+      height: 100%;
+      transition: all 0.3s;
+    }
+
+    .sdg-card:hover { transform: translateY(-4px); box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+
+    .sdg-card-4 { background: linear-gradient(135deg, rgba(197,25,45,0.2), rgba(197,25,45,0.05)); border: 1px solid rgba(197,25,45,0.3); }
+    .sdg-card-10 { background: linear-gradient(135deg, rgba(221,19,103,0.2), rgba(221,19,103,0.05)); border: 1px solid rgba(221,19,103,0.3); }
+    .sdg-card-16 { background: linear-gradient(135deg, rgba(0,104,157,0.2), rgba(0,104,157,0.05)); border: 1px solid rgba(0,104,157,0.3); }
+
+    .sdg-number { font-size: 52px; font-weight: 900; font-family: var(--font-heading); opacity: 0.3; }
+    .sdg-name { font-size: 18px; font-weight: 700; color: #fff; margin: 8px 0; }
+    .sdg-desc { color: rgba(255,255,255,0.6); font-size: 14px; line-height: 1.6; }
+
+    /* CTA Bottom */
+    .cta-section {
+      padding: 80px 0;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(99,102,241,0.1));
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* NAVBAR */
+    .landing-nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 16px 0;
+      transition: all 0.3s;
+    }
+
+    .landing-nav.scrolled {
+      background: rgba(15,23,42,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 0;
+    }
+
+    .nav-brand {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-logo {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #3b82f6, #0d9488);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    footer {
+      background: rgba(255,255,255,0.03);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 40px 0 24px;
+    }
+
+    @media(max-width:768px) {
+      .hero { padding: 120px 0 60px; text-align: center; }
+      .hero-visual { display: none; }
+      .hero-subtitle { margin-left: auto; margin-right: auto; }
+      .hero-cta { justify-content: center; }
+      .sdg-badges-row { justify-content: center; }
+      .stats-strip .col-6 { margin-bottom: 24px; }
+      .landing-nav .container { padding: 0 20px; }
+      .landing-nav .d-flex.gap-3 { gap: 10px !important; }
+      .btn-hero-primary, .btn-hero-secondary { padding: 10px 18px; font-size: 14px; }
+    }
+
+    @media(max-width:576px) {
+      .hero-title { font-size: 32px; }
+      .section-title { font-size: 28px; }
+      .section-subtitle { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="landing-nav" id="navbar">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a class="nav-brand" href="#">
+      <div class="nav-logo">🤝</div>
+      <span>Campus Saathi</span>
+    </a>
+    <div class="d-flex gap-3 align-items-center">
+      <a href="select-role.html?flow=login" class="btn-hero-primary" style="padding:10px 22px;font-size:14px;">
+          <i class="fas fa-sign-in-alt"></i> Portal Login
+        </a>
+        <a href="select-role.html?flow=register" class="btn-hero-secondary" style="padding:10px 22px;font-size:14px;">
+          <i class="fas fa-user-plus"></i> Register
+        </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6 hero-content">
+        <div class="sdg-badges-row">
+          <span class="sdg-badge sdg-4">📚 SDG 4</span>
+          <span class="sdg-badge sdg-10">⚖️ SDG 10</span>
+          <span class="sdg-badge sdg-16">🏛️ SDG 16</span>
+        </div>
+        <h1 class="hero-title">Campus Saathi — Your Smart Campus Companion</h1>
+        <p class="hero-subtitle">
+          An SDG-based campus support platform designed to empower students, facilitate transparent communication, and foster a better educational environment.
+        </p>
+        <div class="hero-cta">
+          <a href="select-role.html?flow=register" class="btn-hero-primary">
+            <i class="fas fa-rocket"></i> Get Started Free
+          </a>
+          <a href="select-role.html?flow=login" class="btn-hero-secondary">
+            <i class="fas fa-user-shield"></i> Portal Login
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-6 hero-visual">
+        <div class="dashboard-preview">
+          <div class="preview-header">
+            <div class="preview-dot" style="background:#ff5f57"></div>
+            <div class="preview-dot" style="background:#febc2e"></div>
+            <div class="preview-dot" style="background:#28c840"></div>
+            <span style="color:rgba(255,255,255,0.4);font-size:12px;margin-left:8px">Student Dashboard</span>
+          </div>
+          <div class="preview-stat">
+            <div class="preview-stat-icon" style="background:rgba(59,130,246,0.2)">📋</div>
+            <div>
+              <div class="preview-number">12</div>
+              <div class="preview-label">Complaints Submitted</div>
+            </div>
+          </div>
+          <div class="preview-stat">
+            <div class="preview-stat-icon" style="background:rgba(16,185,129,0.2)">✅</div>
+            <div>
+              <div class="preview-number">8</div>
+              <div class="preview-label">Issues Resolved</div>
+            </div>
+          </div>
+          <div class="preview-stat">
+            <div class="preview-stat-icon" style="background:rgba(245,158,11,0.2)">💡</div>
+            <div>
+              <div class="preview-number">5</div>
+              <div class="preview-label">Suggestions Active</div>
+            </div>
+          </div>
+          <div class="preview-stat">
+            <div class="preview-stat-icon" style="background:rgba(139,92,246,0.2)">🗳️</div>
+            <div>
+              <div class="preview-number">142</div>
+              <div class="preview-label">Votes Cast</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-md-3 stat-strip-item">
+        <span class="stat-strip-number" data-count="500">500+</span>
+        <div class="stat-strip-label">Active Students</div>
+      </div>
+      <div class="col-6 col-md-3 stat-strip-item">
+        <span class="stat-strip-number">90%</span>
+        <div class="stat-strip-label">Issues Resolved</div>
+      </div>
+      <div class="col-6 col-md-3 stat-strip-item">
+        <span class="stat-strip-number">50+</span>
+        <div class="stat-strip-label">Rules Improved</div>
+      </div>
+      <div class="col-6 col-md-3 stat-strip-item">
+        <span class="stat-strip-number">3</span>
+        <div class="stat-strip-label">SDGs Supported</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES SECTION -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="section-title">Everything your campus needs</div>
+    <p class="section-subtitle">From reporting problems to suggesting new rules — a complete support toolkit for students.</p>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(59,130,246,0.15)">🏫</div>
+          <h4>Report Classroom Issues</h4>
+          <p>Report broken fans, projectors, cleanliness problems and get real-time status updates.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(245,158,11,0.15)">🔒</div>
+          <h4>Confidential Complaints</h4>
+          <p>Submit teacher-related complaints anonymously with full privacy protection.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(13,148,136,0.15)">🚌</div>
+          <h4>Transport Issues</h4>
+          <p>Report bus delays, overcrowding, and safety issues to improve commute experience.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(139,92,246,0.15)">🗳️</div>
+          <h4>Democratic Voting</h4>
+          <p>Vote Support or Oppose on policy suggestions. Your voice shapes campus rules.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(16,185,129,0.15)">📦</div>
+          <h4>Donate & Share</h4>
+          <p>Donate books, clothes, and study materials to help fellow students in need.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="background:rgba(239,68,68,0.15)">💡</div>
+          <h4>Suggest New Rules</h4>
+          <p>Propose improvements to library timings, exams, uniforms and campus policies.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SDG ALIGNMENT -->
+<section class="sdg-section" id="sdgs">
+  <div class="container">
+    <div class="section-title">Aligned with Global Goals</div>
+    <p class="section-subtitle">Built to advance the United Nations Sustainable Development Goals on campus.</p>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="sdg-card sdg-card-4">
+          <div class="sdg-number" style="color:#c5192d">4</div>
+          <div class="sdg-name">Quality Education</div>
+          <div class="sdg-desc">Ensuring inclusive and equitable quality education. Report classroom issues, improve teaching quality, and enhance the learning environment for all.</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sdg-card sdg-card-10">
+          <div class="sdg-number" style="color:#dd1367">10</div>
+          <div class="sdg-name">Reduced Inequality</div>
+          <div class="sdg-desc">Reduce inequalities within the campus. Enable anonymous fee-related complaints, donation drives, and equal participation for all students.</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="sdg-card sdg-card-16">
+          <div class="sdg-number" style="color:#00689d">16</div>
+          <div class="sdg-name">Peace, Justice & Institutions</div>
+          <div class="sdg-desc">Promote peaceful, just, and accountable institutions. Transparent communication, democratic voting, and accountable administration.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+  <div class="container">
+    <h2 class="section-title" style="margin-bottom:16px">Ready to make your campus better?</h2>
+    <p class="section-subtitle">Join students who are already improving campus life through Smart Saathi.</p>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="select-role.html?flow=register" class="btn-hero-primary">
+        <i class="fas fa-user-graduate"></i> Register Now
+      </a>
+      <a href="select-role.html?flow=login" class="btn-hero-secondary">
+        <i class="fas fa-sign-in-alt"></i> Portal Login
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <div class="nav-brand mb-3">
+          <div class="nav-logo">🤝</div>
+          <span>Campus Saathi</span>
+        </div>
+        <p style="color:rgba(255,255,255,0.45);font-size:14px;line-height:1.6">Campus Saathi - Your Smart Campus Companion. Powered by SDG 4, 10 & 16.</p>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h6 style="color:#fff;margin-bottom:14px">Quick Links</h6>
+        <ul style="list-style:none;padding:0">
+          <li style="margin-bottom:8px"><a href="select-role.html?flow=login" style="color:rgba(255,255,255,0.5);font-size:14px">Login</a></li>
+          <li style="margin-bottom:8px"><a href="select-role.html?flow=register" style="color:rgba(255,255,255,0.5);font-size:14px">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4 mb-4">
+        <h6 style="color:#fff;margin-bottom:14px">SDG Goals</h6>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <span class="sdg-badge sdg-4" style="width:fit-content">📚 SDG 4 - Quality Education</span>
+          <span class="sdg-badge sdg-10" style="width:fit-content">⚖️ SDG 10 - Reduced Inequality</span>
+          <span class="sdg-badge sdg-16" style="width:fit-content">🏛️ SDG 16 - Peace & Justice</span>
+        </div>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:24px;padding-top:20px;text-align:center;color:rgba(255,255,255,0.3);font-size:13px">
+      © 2026 Campus Saathi System. Built for a better campus.
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll effect
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    if (window.scrollY > 50) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  });
+</script>
+</body>
+</html>

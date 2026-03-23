@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Donations | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-logo">🤝</div><div class="sidebar-brand-text"><h6>Campus Saathi</h6><small>Your Campus Companion</small></div></div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Main Menu</span>
+      <a href="student-dashboard.html" class="nav-link-item"><div class="nav-icon">🏠</div> Dashboard</a>
+      <a href="complaints.html" class="nav-link-item"><div class="nav-icon">📋</div> Report Issue</a>
+      <a href="suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="voting.html" class="nav-link-item"><div class="nav-icon">🗳️</div> Voting</a>
+      <a href="donations.html" class="nav-link-item active"><div class="nav-icon">📦</div> Donations</a>
+      <a href="notifications.html" class="nav-link-item"><div class="nav-icon">🔔</div> Notifications</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar"><div class="avatar-circle user-initials">?</div><div><div class="user-name user-display-name">Student</div><div class="user-role user-course"></div></div></div>
+      <button onclick="authModule.logout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">📦 Donate Items</div>
+      </div>
+      <div class="header-right">
+        <a href="notifications.html" class="header-btn"><i class="fas fa-bell"></i></a>
+        <div class="avatar-circle user-initials" style="cursor:default">?</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="row g-4">
+        <!-- Donation Form -->
+        <div class="col-lg-5">
+          <div class="card">
+            <div class="card-header-custom"><span>🤝 List an Item to Donate</span></div>
+            <div class="card-body-custom">
+              <div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:14px;color:#065f46">
+                📚 Share books, clothes, electronics, and study materials with fellow students who need them. A small act of generosity makes a big difference!
+              </div>
+              <div id="don-alert" class="hidden"></div>
+              <form id="donation-form">
+                <div class="form-group">
+                  <label class="form-label">Item Name *</label>
+                  <input type="text" id="item-name" class="form-control" placeholder="e.g. Engineering Mathematics Textbook" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Category *</label>
+                  <select id="item-category" class="form-control" required>
+                    <option value="">Select category</option>
+                    <option value="books">📚 Books</option>
+                    <option value="clothes">👕 Clothes</option>
+                    <option value="study_materials">✏️ Study Materials</option>
+                    <option value="electronics">💻 Electronics</option>
+                    <option value="other">📦 Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Description *</label>
+                  <textarea id="item-desc" class="form-control" rows="3" placeholder="Describe the item — condition, edition, size, etc." required></textarea>
+                </div>
+                <hr style="margin:20px 0;border-color:var(--border)"/>
+                <div style="font-size:13px;font-weight:700;margin-bottom:14px;color:var(--text-secondary)">📞 Contact Details</div>
+                <div class="form-group">
+                  <label class="form-label">Your Name *</label>
+                  <input type="text" id="contact-name" class="form-control" placeholder="Your name" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email *</label>
+                  <input type="email" id="contact-email" class="form-control" placeholder="your@email.edu" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Phone (Optional)</label>
+                  <input type="tel" id="contact-phone" class="form-control" placeholder="+91 98765 43210"/>
+                </div>
+                <button type="submit" id="don-btn" class="btn btn-success w-100">
+                  <i class="fas fa-hand-holding-heart"></i> List for Donation
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Browse Donations -->
+        <div class="col-lg-7">
+          <div class="card">
+            <div class="card-header-custom">
+              <span>🛍️ Browse Available Donations</span>
+              <select id="filter-category" class="form-control" style="width:160px;font-size:13px;padding:6px 10px" onchange="loadDonations()">
+                <option value="">All Categories</option>
+                <option value="books">📚 Books</option>
+                <option value="clothes">👕 Clothes</option>
+                <option value="study_materials">✏️ Study Materials</option>
+                <option value="electronics">💻 Electronics</option>
+                <option value="other">📦 Other</option>
+              </select>
+            </div>
+            <div class="card-body-custom" style="padding-top:16px">
+              <div id="donation-list"><div class="loading-overlay"><div class="spinner"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  requireAuth();
+  populateUserInfo();
+  initSidebar();
+
+  const catIcons = { books:'📚', clothes:'👕', study_materials:'✏️', electronics:'💻', other:'📦' };
+  const catColors = { books:'#3b82f6', clothes:'#ec4899', study_materials:'#f59e0b', electronics:'#6366f1', other:'#9ca3af' };
+
+  async function loadDonations() {
+    const cat = document.getElementById('filter-category').value;
+    const container = document.getElementById('donation-list');
+    showLoading('donation-list');
+    try {
+      const res = await API.Donations.list(cat);
+      const donations = res.donations || [];
+      if (donations.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><h4>No donations available</h4><p>Be the first to donate something!</p></div>`;
+        return;
+      }
+      container.innerHTML = `<div class="row g-3">
+        ${donations.map(d => `
+          <div class="col-md-6">
+            <div style="border:1px solid var(--border);border-radius:14px;padding:18px;transition:all 0.3s;background:#fff;height:100%">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+                <span style="font-size:28px">${catIcons[d.item_category]||'📦'}</span>
+                <div>
+                  <div style="font-weight:700;font-size:14px">${d.item_name}</div>
+                  <span style="background:${catColors[d.item_category]||'#9ca3af'}20;color:${catColors[d.item_category]||'#9ca3af'};border-radius:6px;padding:2px 9px;font-size:11px;font-weight:700">${d.item_category.replace('_',' ')}</span>
+                </div>
+              </div>
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.5">${d.description}</p>
+              <div style="background:#f8fafc;border-radius:8px;padding:10px;font-size:12px">
+                <div style="font-weight:600;margin-bottom:4px">📞 Contact</div>
+                <div>${d.contact_name}</div>
+                <div><a href="mailto:${d.contact_email}" style="color:var(--primary)">${d.contact_email}</a></div>
+                ${d.contact_phone ? `<div>${d.contact_phone}</div>` : ''}
+              </div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:8px">${authModule.timeAgo(d.created_at)}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>`;
+    } catch(e) {
+      container.innerHTML = '<div class="alert alert-danger">Could not load donations.</div>';
+    }
+  }
+
+  // Pre-fill contact info from logged in user
+  const user = authModule.getUser();
+  if (user) {
+    document.getElementById('contact-name').value = user.name || '';
+    document.getElementById('contact-email').value = user.email || '';
+  }
+
+  document.getElementById('donation-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('don-btn');
+    const alert = document.getElementById('don-alert');
+    setButtonLoading(btn, true);
+    try {
+      await API.Donations.create({
+        item_name: document.getElementById('item-name').value.trim(),
+        item_category: document.getElementById('item-category').value,
+        description: document.getElementById('item-desc').value.trim(),
+        contact_name: document.getElementById('contact-name').value.trim(),
+        contact_email: document.getElementById('contact-email').value.trim(),
+        contact_phone: document.getElementById('contact-phone').value.trim()
+      });
+      alert.className = 'alert alert-success';
+      alert.innerHTML = '✅ Item listed successfully! Other students can now see and contact you.';
+      this.reset();
+      if (user) { document.getElementById('contact-name').value = user.name || ''; document.getElementById('contact-email').value = user.email || ''; }
+      showToast('Donation listed!', 'success');
+      loadDonations();
+    } catch(err) {
+      alert.className = 'alert alert-danger';
+      alert.innerHTML = '❌ ' + err.message;
+    }
+    setButtonLoading(btn, false);
+  });
+
+  loadDonations();
+</script>
+</body>
+</html>

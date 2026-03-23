@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    body { background: linear-gradient(135deg, #0f172a 0%, #1e2b4a 100%); min-height: 100vh; display: flex; align-items: center; }
+    .auth-card { background: rgba(255,255,255,0.97); border-radius: 24px; padding: 44px 40px; width: 100%; max-width: 440px; margin: auto; box-shadow: 0 30px 80px rgba(0,0,0,0.4); }
+    .auth-logo { width: 56px; height: 56px; background: linear-gradient(135deg,#1e40af,#0d9488); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 26px; margin: 0 auto 20px; }
+    .auth-title { font-size: 26px; font-weight: 800; color: #1a202c; text-align: center; margin-bottom: 6px; font-family: var(--font-heading); }
+    .auth-subtitle { text-align: center; color: #718096; font-size: 14px; margin-bottom: 32px; }
+    .divider { display: flex; align-items: center; gap: 12px; color: #9ca3af; font-size: 13px; margin: 20px 0; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+    .sdg-strip { display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+    .form-control { color: #1a202c; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="auth-card fade-in">
+    <div class="auth-logo">🤝</div>
+    <div class="auth-title">Campus Saathi</div>
+    <div class="auth-subtitle">Sign in to your student account</div>
+    <div class="sdg-strip">
+      <span class="sdg-badge sdg-4" style="font-size:11px;padding:3px 10px">SDG 4</span>
+      <span class="sdg-badge sdg-10" style="font-size:11px;padding:3px 10px">SDG 10</span>
+      <span class="sdg-badge sdg-16" style="font-size:11px;padding:3px 10px">SDG 16</span>
+    </div>
+
+    <div id="alert-box" class="hidden"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div class="input-icon-wrapper">
+          <i class="fas fa-envelope input-icon"></i>
+          <input type="email" id="email" class="form-control" placeholder="your@email.edu" required/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="input-icon-wrapper">
+          <i class="fas fa-lock input-icon"></i>
+          <input type="password" id="password" class="form-control" placeholder="Enter your password" required/>
+          <button type="button" onclick="togglePassword()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#9ca3af;cursor:pointer" id="eye-btn"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <button type="submit" id="submit-btn" class="btn btn-primary w-100 btn-lg" style="background:linear-gradient(135deg,#1e40af,#3b82f6);border:none;margin-top:8px">
+        <i class="fas fa-sign-in-alt"></i> Sign In
+      </button>
+    </form>
+
+    <div class="divider">or</div>
+
+    <p style="text-align:center;font-size:14px;color:#718096">
+      Don't have an account?
+      <a href="select-role.html?flow=register" style="color:#1e40af;font-weight:700">Register here</a>
+    </p>
+
+    <div style="margin-top:20px;text-align:center">
+      <a href="select-role.html?flow=login" style="color:#64748b;font-size:13px"><i class="fas fa-user-circle me-1"></i> Switch Role</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  redirectIfLoggedIn();
+
+  function togglePassword() {
+    const pwd = document.getElementById('password');
+    const icon = document.getElementById('eye-btn').querySelector('i');
+    if (pwd.type === 'password') { pwd.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+    else { pwd.type = 'password'; icon.className = 'fas fa-eye'; }
+  }
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    setButtonLoading(btn, true);
+    const alertBox = document.getElementById('alert-box');
+    alertBox.className = 'hidden';
+
+    try {
+      const res = await API.Auth.login({
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value
+      });
+      authModule.saveSession(res.token, res.user);
+      showToast(`Welcome back, ${res.user.name}! 👋`, 'success');
+      setTimeout(() => redirectIfLoggedIn(), 800);
+    } catch (err) {
+      alertBox.className = 'alert alert-danger';
+      alertBox.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${err.message}`;
+      setButtonLoading(btn, false);
+    }
+  });
+</script>
+</body>
+</html>

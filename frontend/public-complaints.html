@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Public Complaints | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="css/main.css"/>
+  <style>
+    .complaint-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      transition: var(--transition);
+      box-shadow: var(--shadow-sm);
+    }
+    .complaint-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary-light);
+    }
+    .complaint-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+    .complaint-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+    .complaint-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .complaint-meta item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .complaint-description {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .status-badge {
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-pending { background: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; }
+    .status-in_progress { background: #eff6ff; color: #1d4ed8; border: 1px solid #dbeafe; }
+    .status-resolved { background: #ecfdf5; color: #047857; border: 1px solid #d1fae5; }
+    
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      border: 2px dashed var(--border);
+    }
+    .empty-icon {
+      font-size: 64px;
+      color: var(--border);
+      margin-bottom: 20px;
+    }
+    .empty-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .empty-text {
+      color: var(--text-muted);
+      max-width: 400px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">🤝</div>
+      <div class="sidebar-brand-text"><h6>Campus Saathi</h6><small>Your Campus Companion</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Main Menu</span>
+      <a href="student-dashboard.html" class="nav-link-item"><div class="nav-icon">🏠</div> Dashboard</a>
+      <a href="complaints.html" class="nav-link-item"><div class="nav-icon">📋</div> Report Issue</a>
+      <a href="suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="voting.html" class="nav-link-item"><div class="nav-icon">🗳️</div> Voting</a>
+      <a href="donations.html" class="nav-link-item"><div class="nav-icon">📦</div> Donations</a>
+      <a href="public-complaints.html" class="nav-link-item active"><div class="nav-icon">📢</div> Public Complaints</a>
+      <a href="notifications.html" class="nav-link-item">
+        <div class="nav-icon">🔔</div> Notifications
+        <span class="nav-badge hidden" id="sidebar-notif-count">0</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar">
+        <div class="avatar-circle user-initials">?</div>
+        <div><div class="user-name user-display-name">Student</div><div class="user-role user-course"></div></div>
+      </div>
+      <button onclick="authModule.logout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">📢 Public Complaints Feed</div>
+      </div>
+      <div class="header-right">
+        <a href="notifications.html" class="header-btn"><i class="fas fa-bell"></i></a>
+        <div class="avatar-circle user-initials" style="cursor:default">?</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="row">
+        <div class="col-lg-10 mx-auto">
+          <div id="complaints-list">
+            <!-- Shimmer / Loading State -->
+            <div class="complaint-card shimmer-box" style="height: 180px;"></div>
+            <div class="complaint-card shimmer-box" style="height: 180px;"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    // Check Auth
+    if (!requireAuth()) return;
+
+    // Update User Info
+    const user = authModule.getUser();
+    if (user) {
+      document.querySelectorAll('.user-display-name').forEach(el => el.textContent = user.name);
+      document.querySelectorAll('.user-course').forEach(el => el.textContent = user.course || user.role);
+      document.querySelectorAll('.user-initials').forEach(el => el.textContent = authModule.getInitials(user.name));
+    }
+
+    // Hamburger Menu
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebar-overlay');
+    const hamburger = document.getElementById('hamburger-btn');
+    
+    hamburger.onclick = () => {
+      sidebar.classList.add('active');
+      overlay.classList.add('active');
+    };
+    
+    overlay.onclick = () => {
+      sidebar.classList.remove('active');
+      overlay.classList.remove('active');
+    };
+
+    const complaintsList = document.getElementById('complaints-list');
+    
+    try {
+      const response = await API.Complaints.public();
+      
+      if (response.success) {
+        const complaints = response.complaints;
+        
+        if (complaints && complaints.length > 0) {
+          complaintsList.innerHTML = complaints.map(complaint => `
+            <div class="complaint-card fade-in">
+              <div class="complaint-header">
+                <h3 class="complaint-title">${complaint.title}</h3>
+                <span class="status-badge status-${complaint.status}">${complaint.status.replace('_', ' ')}</span>
+              </div>
+              <div class="complaint-meta">
+                <div class="item"><i class="fas fa-tag"></i> ${complaint.category.charAt(0).toUpperCase() + complaint.category.slice(1)}</div>
+                <div class="item"><i class="fas fa-calendar-alt"></i> ${authModule.formatDate(complaint.created_at)}</div>
+                <div class="item"><i class="fas fa-user-circle"></i> ${complaint.student_name || 'Anonymous'}</div>
+              </div>
+              <p class="complaint-description">${complaint.description}</p>
+              ${complaint.image_path ? `
+                <div class="complaint-image-preview mt-3">
+                  <img src="${complaint.image_path}" alt="Complaint Attachment" style="max-height: 200px; border-radius: 8px; border: 1px solid var(--border);">
+                </div>
+              ` : ''}
+              ${complaint.admin_remark ? `
+                <div style="background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 8px; margin-top: 16px;">
+                  <div style="font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 4px;">
+                    <i class="fas fa-reply"></i> Official Response
+                  </div>
+                  <div style="font-size: 14px; color: var(--text-secondary);">${complaint.admin_remark}</div>
+                </div>
+              ` : ''}
+            </div>
+          `).join('');
+        } else {
+          complaintsList.innerHTML = `
+            <div class="empty-state fade-in">
+              <div class="empty-icon"><i class="fas fa-clipboard-list"></i></div>
+              <h3 class="empty-title">No Public Complaints Yet</h3>
+              <p class="empty-text">When complaints are shared publicly, they will appear here in this feed for everyone to see.</p>
+              <a href="complaints.html" class="btn btn-primary mt-4">
+                <i class="fas fa-plus"></i> Submit a Complaint
+              </a>
+            </div>
+          `;
+        }
+      } else {
+        showToast('Error: ' + response.message, 'danger');
+        complaintsList.innerHTML = `<div class="alert alert-danger">Failed to load complaints. Please try again later.</div>`;
+      }
+    } catch (error) {
+      console.error('Fetch Error:', error);
+      complaintsList.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+    }
+  });
+</script>
+</body>
+</html>

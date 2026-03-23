@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Academic Issues | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <style>:root { --bg-sidebar: #065f46; }</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-logo" style="background:linear-gradient(135deg,#059669,#10b981)">🤝</div><div class="sidebar-brand-text"><h6>Campus Saathi</h6><small>Faculty Portal</small></div></div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Academic Support</span>
+      <a href="teacher-dashboard.html" class="nav-link-item"><div class="nav-icon">📊</div> Dashboard</a>
+      <a href="teacher-complaints.html" class="nav-link-item active"><div class="nav-icon">📋</div> Academic Issues</a>
+      <a href="teacher-suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="teacher-notifications.html" class="nav-link-item"><div class="nav-icon">🔔</div> Send Alerts</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar"><div class="avatar-circle id="user-avatar" style="background:linear-gradient(135deg,#059669,#10b981)">T</div><div><div class="user-name user-display-name">Teacher</div></div></div>
+      <button onclick="authModule.teacherLogout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">📋 Manage Academic Issues</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="card mb-4">
+        <div class="card-body-custom">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <div style="flex:1;min-width:120px">
+              <label class="form-label" style="font-size:12px">Issue Category</label>
+              <select id="filter-cat" class="form-control" style="font-size:13px" onchange="loadIssues()">
+                <option value="classroom">🏫 Classroom Environment</option>
+                <option value="teacher">👨‍🏫 Teaching & Faculty</option>
+                <option value="academic">📚 Academic Support</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="form-label" style="font-size:12px">Status</label>
+              <select id="filter-status" class="form-control" style="font-size:13px" onchange="loadIssues()">
+                <option value="">All Status</option>
+                <option value="pending">⏳ Pending</option>
+                <option value="in_progress">⚙️ In Progress</option>
+                <option value="resolved">✅ Resolved</option>
+              </select>
+            </div>
+            <div style="padding-top:20px">
+              <button onclick="loadIssues()" class="btn btn-success btn-sm"><i class="fas fa-sync"></i> Refresh</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body-custom" style="padding:0">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Student</th><th>Issue</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="issues-tbody"><tr><td colspan="7" style="text-align:center;padding:40px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- UPDATE STATUS MODAL -->
+<div id="status-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center" class="hidden">
+  <div style="background:#fff;border-radius:20px;padding:32px;width:90%;max-width:460px;box-shadow:0 30px 80px rgba(0,0,0,0.3)">
+    <h4 style="margin-bottom:6px">Resolve Academic Issue</h4>
+    <p id="modal-issue-title" style="color:var(--text-muted);font-size:14px;margin-bottom:20px"></p>
+    <div class="form-group">
+      <label class="form-label">New Status</label>
+      <select id="modal-status" class="form-control">
+        <option value="pending">⏳ Pending</option>
+        <option value="in_progress">⚙️ In Progress</option>
+        <option value="resolved">✅ Resolved</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Faculty Feedback</label>
+      <textarea id="modal-remark" class="form-control" rows="3" placeholder="Explain the resolution or next steps..."></textarea>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button onclick="closeModal()" class="btn btn-ghost flex-fill">Cancel</button>
+      <button onclick="submitStatusUpdate()" id="modal-btn" class="btn btn-success flex-fill"><i class="fas fa-save"></i> Update Issue</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+  requireTeacher();
+  populateUserInfo();
+  initSidebar();
+
+  let currentIssueId = null;
+
+  async function loadIssues() {
+    const cat = document.getElementById('filter-cat').value;
+    const status = document.getElementById('filter-status').value;
+    const tbody = document.getElementById('issues-tbody');
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px"><div class="spinner" style="margin:auto"></div></td></tr>';
+
+    try {
+      const res = await API.Complaints.all({ category: cat, status });
+      const complaints = res.complaints || [];
+      
+      if (!complaints.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">No issues found in your department</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = complaints.map((c, i) => `
+        <tr>
+          <td style="font-size:12px;color:var(--text-muted)">#${c.id}</td>
+          <td>
+            <div style="font-weight:600;font-size:13px">${c.is_anonymous ? '🔒 Anonymous' : (c.student_name || 'N/A')}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${c.course ? c.course : ''}</div>
+          </td>
+          <td style="max-width:220px">
+            <div style="font-size:13px;font-weight:600">${c.title}</div>
+            <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px">${c.description}</div>
+          </td>
+          <td>${categoryBadge(c.category)}</td>
+          <td>${statusBadge(c.status)}</td>
+          <td style="font-size:12px;color:var(--text-muted);white-space:nowrap">${authModule.formatDate(c.created_at)}</td>
+          <td>
+            <button onclick="openModal(${c.id}, '${c.title.replace(/'/g,"\\'")}', '${c.status}')"
+              class="btn btn-success btn-sm">
+              <i class="fas fa-edit"></i> Manage
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      tbody.innerHTML = '<tr><td colspan="7" class="p-4"><div class="alert alert-danger">Failed to load issues</div></td></tr>';
+    }
+  }
+
+  function openModal(id, title, currentStatus) {
+    currentIssueId = id;
+    document.getElementById('modal-issue-title').textContent = title;
+    document.getElementById('modal-status').value = currentStatus;
+    document.getElementById('modal-remark').value = '';
+    document.getElementById('status-modal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('status-modal').style.display = 'none';
+  }
+
+  async function submitStatusUpdate() {
+    const btn = document.getElementById('modal-btn');
+    setButtonLoading(btn, true);
+    try {
+      await API.Complaints.updateStatus(currentIssueId, {
+        status: document.getElementById('modal-status').value,
+        admin_remark: document.getElementById('modal-remark').value
+      });
+      showToast('Issue updated successfully!', 'success');
+      closeModal();
+      loadIssues();
+    } catch(err) {
+      showToast(err.message, 'error');
+    }
+    setButtonLoading(btn, false);
+  }
+
+  loadIssues();
+</script>
+</body>
+</html>

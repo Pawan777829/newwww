@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Complaints | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <style>:root { --bg-sidebar: #1e1a4a; }</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-logo" style="background:linear-gradient(135deg,#4338ca,#6366f1)">🤝</div><div class="sidebar-brand-text"><h6 id="portal-name">Campus Saathi</h6><small id="portal-role">Admin Portal</small></div></div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Management</span>
+      <a href="admin-dashboard.html" class="nav-link-item"><div class="nav-icon">📊</div> Dashboard</a>
+      <a href="admin-complaints.html" class="nav-link-item active"><div class="nav-icon">📋</div> Complaints</a>
+      <a href="admin-suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="admin-donations.html" class="nav-link-item"><div class="nav-icon">📦</div> Donations</a>
+      <a href="admin-notifications.html" class="nav-link-item"><div class="nav-icon">🔔</div> Notifications</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar"><div class="avatar-circle" style="background:linear-gradient(135deg,#4338ca,#6366f1)">🛡️</div><div><div class="user-name user-display-name">Admin</div></div></div>
+      <button onclick="authModule.adminLogout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">📋 Manage Complaints</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- Filters -->
+      <div class="card mb-4">
+        <div class="card-body-custom">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+            <div style="flex:1;min-width:120px">
+              <label class="form-label" style="font-size:12px">Filter by Category</label>
+              <select id="filter-cat" class="form-control" style="font-size:13px" onchange="loadComplaints()">
+                <option value="">All Categories</option>
+                <option value="classroom">🏫 Classroom</option>
+                <option value="teacher">👨‍🏫 Teacher</option>
+                <option value="transport">🚌 Transport</option>
+                <option value="fees">💰 Fees</option>
+                <option value="other">📌 Other</option>
+              </select>
+            </div>
+            <div style="flex:1;min-width:120px">
+              <label class="form-label" style="font-size:12px">Filter by Status</label>
+              <select id="filter-status" class="form-control" style="font-size:13px" onchange="loadComplaints()">
+                <option value="">All Status</option>
+                <option value="pending">⏳ Pending</option>
+                <option value="in_progress">⚙️ In Progress</option>
+                <option value="resolved">✅ Resolved</option>
+              </select>
+            </div>
+            <div style="padding-top:20px">
+              <button onclick="loadComplaints()" class="btn btn-primary btn-sm"><i class="fas fa-sync"></i> Refresh</button>
+            </div>
+            <div style="padding-top:20px;margin-left:auto">
+              <span id="complaint-count" class="badge-pill badge-info">Loading...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Complaints Table -->
+      <div class="card">
+        <div class="card-body-custom" style="padding:0">
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Student</th><th>Issue</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="complaints-tbody"><tr><td colspan="7" style="text-align:center;padding:40px"><div class="spinner" style="margin:auto"></div></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- UPDATE STATUS MODAL -->
+<div id="status-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center" class="hidden">
+  <div style="background:#fff;border-radius:20px;padding:32px;width:90%;max-width:460px;box-shadow:0 30px 80px rgba(0,0,0,0.3)">
+    <h4 style="margin-bottom:6px">Update Complaint Status</h4>
+    <p id="modal-complaint-title" style="color:var(--text-muted);font-size:14px;margin-bottom:20px"></p>
+    <div class="form-group">
+      <label class="form-label">New Status</label>
+      <select id="modal-status" class="form-control">
+        <option value="pending">⏳ Pending</option>
+        <option value="in_progress">⚙️ In Progress</option>
+        <option value="resolved">✅ Resolved</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Admin Remark (Optional)</label>
+      <textarea id="modal-remark" class="form-control" rows="3" placeholder="Add a note for the student..."></textarea>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button onclick="closeModal()" class="btn btn-ghost flex-fill">Cancel</button>
+      <button onclick="submitStatusUpdate()" id="modal-btn" class="btn btn-primary flex-fill"><i class="fas fa-save"></i> Update Status</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+  requireAdmin();
+  populateUserInfo();
+  initSidebar();
+
+  // Update Portal Titles for HOD
+  const user = authModule.getUser();
+  if (user && user.role === 'hod') {
+    document.getElementById('portal-name').textContent = 'HOD Portal';
+    document.getElementById('portal-role').textContent = user.department || 'Department Head';
+    document.querySelector('.page-title-header').textContent = '📋 Manage Issues';
+    document.title = 'Manage Issues | HOD';
+  }
+
+  let currentComplaintId = null;
+
+  async function loadComplaints() {
+    const cat = document.getElementById('filter-cat').value;
+    const status = document.getElementById('filter-status').value;
+    const tbody = document.getElementById('complaints-tbody');
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px"><div class="spinner" style="margin:auto"></div></td></tr>';
+
+    try {
+      const res = await API.Complaints.all({ category: cat, status });
+      const complaints = res.complaints || [];
+      document.getElementById('complaint-count').textContent = complaints.length + ' complaints';
+
+      if (!complaints.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">No complaints found with selected filters</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = complaints.map((c, i) => `
+        <tr>
+          <td style="font-size:12px;color:var(--text-muted)">#${c.id}</td>
+          <td>
+            <div style="font-weight:600;font-size:13px">${c.is_anonymous ? '🔒 Anonymous' : (c.student_name || 'N/A')}</div>
+            <div style="font-size:11px;color:var(--text-muted)">${c.roll_number || ''} ${c.course ? '· ' + c.course : ''}</div>
+          </td>
+          <td style="max-width:220px">
+            <div style="font-size:13px;font-weight:600">${c.title}</div>
+            <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px">${c.description}</div>
+            ${c.image_path ? `<a href="${c.image_path}" target="_blank" style="font-size:11px;color:var(--primary)">📎 View Image</a>` : ''}
+          </td>
+          <td>${categoryBadge(c.category)}</td>
+          <td>${statusBadge(c.status)}</td>
+          <td style="font-size:12px;color:var(--text-muted);white-space:nowrap">${authModule.formatDate(c.created_at)}</td>
+          <td>
+            <button onclick="openModal(${c.id}, '${c.title.replace(/'/g,"\\'")}', '${c.status}')"
+              class="btn btn-primary btn-sm">
+              <i class="fas fa-edit"></i> Update
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    } catch(e) {
+      tbody.innerHTML = '<tr><td colspan="7" class="p-4"><div class="alert alert-danger">Failed to load complaints</div></td></tr>';
+    }
+  }
+
+  function openModal(id, title, currentStatus) {
+    currentComplaintId = id;
+    document.getElementById('modal-complaint-title').textContent = title;
+    document.getElementById('modal-status').value = currentStatus;
+    document.getElementById('modal-remark').value = '';
+    document.getElementById('status-modal').classList.remove('hidden');
+    document.getElementById('status-modal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('status-modal').classList.add('hidden');
+    document.getElementById('status-modal').style.display = 'none';
+  }
+
+  async function submitStatusUpdate() {
+    const btn = document.getElementById('modal-btn');
+    setButtonLoading(btn, true);
+    try {
+      await API.Complaints.updateStatus(currentComplaintId, {
+        status: document.getElementById('modal-status').value,
+        admin_remark: document.getElementById('modal-remark').value
+      });
+      showToast('Complaint status updated!', 'success');
+      closeModal();
+      loadComplaints();
+    } catch(err) {
+      showToast(err.message, 'error');
+    }
+    setButtonLoading(btn, false);
+  }
+
+  loadComplaints();
+</script>
+</body>
+</html>

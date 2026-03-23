@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Report Issues | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-logo">🤝</div>
+      <div class="sidebar-brand-text"><h6>Campus Saathi</h6><small>Your Campus Companion</small></div>
+    </div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Main Menu</span>
+      <a href="student-dashboard.html" class="nav-link-item"><div class="nav-icon">🏠</div> Dashboard</a>
+      <a href="complaints.html" class="nav-link-item active"><div class="nav-icon">📋</div> Report Issue</a>
+      <a href="suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="voting.html" class="nav-link-item"><div class="nav-icon">🗳️</div> Voting</a>
+      <a href="donations.html" class="nav-link-item"><div class="nav-icon">📦</div> Donations</a>
+      <a href="notifications.html" class="nav-link-item"><div class="nav-icon">🔔</div> Notifications</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar">
+        <div class="avatar-circle user-initials">?</div>
+        <div><div class="user-name user-display-name">Student</div><div class="user-role user-course"></div></div>
+      </div>
+      <button onclick="authModule.logout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">📋 Report Campus Issues</div>
+      </div>
+      <div class="header-right">
+        <a href="notifications.html" class="header-btn"><i class="fas fa-bell"></i></a>
+        <div class="avatar-circle user-initials" style="cursor:default">?</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="row g-4">
+        <!-- COMPLAINT FORM -->
+        <div class="col-lg-7">
+          <div class="card">
+            <div class="card-header-custom">
+              <span>Submit a New Complaint</span>
+            </div>
+            <div class="card-body-custom">
+
+              <!-- TAB NAV -->
+              <div class="tab-nav">
+                <button class="tab-btn active" data-tab="tab-classroom" data-group="complaint">
+                  🏫 Classroom
+                </button>
+                <button class="tab-btn" data-tab="tab-teacher" data-group="complaint">
+                  👨‍🏫 Teacher
+                </button>
+                <button class="tab-btn" data-tab="tab-transport" data-group="complaint">
+                    🚌 Transport
+                  </button>
+                  <button class="tab-btn" data-tab="tab-fees" data-group="complaint">
+                    💰 Fees
+                  </button>
+                </div>
+  
+                <div id="form-alert" class="hidden"></div>
+  
+                <!-- Fees Tab -->
+                <div class="tab-content" id="tab-fees" data-group="complaint">
+                  <div style="background:rgba(236, 72, 153, 0.06);border:1px solid rgba(236, 72, 153, 0.2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:14px;color:#9d2463">
+                    <strong>💰 Fees &amp; Payment Issues</strong> — Report problems with fee challans, payment portal errors, scholarship queries, or any other financial concern.
+                  </div>
+                  <form id="form-fees" enctype="multipart/form-data">
+                    <input type="hidden" name="category" value="fees"/>
+                    <div class="form-group">
+                      <label class="form-label">Issue Title *</label>
+                      <input type="text" name="title" class="form-control" placeholder="e.g. Incorrect amount on fee challan" required/>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Description *</label>
+                      <textarea name="description" class="form-control" rows="4" placeholder="Describe the fee-related issue in detail..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Attach Screenshot / Document (Optional)</label>
+                      <div class="upload-zone" id="fees-upload-zone">
+                        <input type="file" name="image" accept="image/*" onchange="previewImage(this, 'fees-preview')"/>
+                        <i class="fas fa-file-invoice-dollar" style="font-size:28px;color:#9ca3af;margin-bottom:8px"></i>
+                        <div style="font-size:14px;color:#6b7280">Upload a screenshot of the error or relevant document</div>
+                      </div>
+                      <img id="fees-preview" style="display:none;max-height:120px;border-radius:8px;margin-top:8px"/>
+                    </div>
+                    <button type="submit" class="btn w-100" style="background:linear-gradient(135deg,#be185d,#ec4899);color:#fff">
+                      <i class="fas fa-paper-plane"></i> Submit Fees Complaint
+                    </button>
+                  </form>
+                </div>
+
+              <!-- Classroom Tab -->
+              <div class="tab-content active" id="tab-classroom" data-group="complaint">
+                <div style="background:rgba(139,92,246,0.06);border:1px solid rgba(139,92,246,0.2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:14px;color:#5b21b6">
+                  <strong>🏫 Classroom Problems</strong> — Report issues like broken fans, malfunctioning projectors, cleanliness, furniture damage, etc.
+                </div>
+                <form id="form-classroom">
+                  <input type="hidden" name="category" value="classroom"/>
+                  <div class="form-group">
+                    <label class="form-label">Problem Title *</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Projector not working in Lab 3" required/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Classroom / Location</label>
+                    <input type="text" name="location" class="form-control" placeholder="e.g. Block A, Room 204"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea name="description" class="form-control" rows="4" placeholder="Describe the issue in detail..." required></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Attach Image (Optional)</label>
+                    <div class="upload-zone" id="classroom-upload-zone">
+                      <input type="file" name="image" accept="image/*" onchange="previewImage(this, 'classroom-preview')"/>
+                      <i class="fas fa-cloud-upload-alt" style="font-size:28px;color:#9ca3af;margin-bottom:8px"></i>
+                      <div style="font-size:14px;color:#6b7280">Click to upload or drag & drop</div>
+                      <div style="font-size:12px;color:#9ca3af;margin-top:4px">PNG, JPG, GIF up to 5MB</div>
+                    </div>
+                    <img id="classroom-preview" style="display:none;max-height:120px;border-radius:8px;margin-top:8px"/>
+                  </div>
+                  <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-paper-plane"></i> Submit Complaint
+                  </button>
+                </form>
+              </div>
+
+              <!-- Teacher Tab -->
+              <div class="tab-content" id="tab-teacher" data-group="complaint">
+                <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:14px;color:#92400e">
+                  <strong>👨‍🏫 Teacher Related Issues</strong> — Teaching quality, behaviour, attendance issues. Anonymous option available for your privacy.
+                </div>
+                <form id="form-teacher" enctype="multipart/form-data">
+                  <input type="hidden" name="category" value="teacher"/>
+                  <div class="form-group">
+                    <label class="form-label">Issue Title *</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Teaching pace too fast, no revision" required/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Subject / Course (Optional)</label>
+                    <input type="text" name="subject" class="form-control" placeholder="e.g. Applied Mathematics"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea name="description" class="form-control" rows="4" placeholder="Describe the concern respectfully and specifically..." required></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Attach Evidence / Image (Optional)</label>
+                    <div class="upload-zone" id="teacher-upload-zone">
+                      <input type="file" name="image" accept="image/*" onchange="previewImage(this, 'teacher-preview')"/>
+                      <i class="fas fa-camera" style="font-size:28px;color:#9ca3af;margin-bottom:8px"></i>
+                      <div style="font-size:14px;color:#6b7280">Click to capture or upload evidence</div>
+                    </div>
+                    <img id="teacher-preview" style="display:none;max-height:120px;border-radius:8px;margin-top:8px"/>
+                  </div>
+                  <div class="form-group">
+                    <div style="background:#fefce8;border-radius:10px;padding:14px;border:1px solid #fef08a">
+                      <div style="display:flex;align-items:center;gap:10px">
+                        <i class="fas fa-user-secret" style="font-size:20px;color:#854d0e"></i>
+                        <div>
+                          <div style="font-weight:600;font-size:14px;color:#854d0e">🔒 Mandatory Anonymity</div>
+                          <div style="font-size:12px;color:#a16207;margin-top:2px">To protect your privacy, your identity is always hidden from faculty and other students. Only HOD and Admin can see your details.</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-warning w-100" style="background:linear-gradient(135deg,#d97706,#f59e0b)">
+                    <i class="fas fa-paper-plane"></i> Submit Teacher Complaint
+                  </button>
+                </form>
+              </div>
+
+              <!-- Transport Tab -->
+              <div class="tab-content" id="tab-transport" data-group="complaint">
+                <div style="background:rgba(13,148,136,0.06);border:1px solid rgba(13,148,136,0.2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:14px;color:#065f46">
+                  <strong>🚌 Transport Problems</strong> — Report bus delays, overcrowding, route issues, driver behaviour, or safety concerns.
+                </div>
+                <form id="form-transport" enctype="multipart/form-data">
+                  <input type="hidden" name="category" value="transport"/>
+                  <div class="form-group">
+                    <label class="form-label">Issue Title *</label>
+                    <input type="text" name="title" class="form-control" placeholder="e.g. Bus Route 5 consistently 30 min late" required/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Bus Route / Vehicle Number</label>
+                    <input type="text" name="route" class="form-control" placeholder="e.g. Route 5 / MH12AB3456"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Sub-category</label>
+                    <select name="sub_category" class="form-control">
+                      <option value="">Select issue type</option>
+                      <option>Bus Delay</option>
+                      <option>Overcrowding</option>
+                      <option>Safety Issue</option>
+                      <option>Driver Behaviour</option>
+                      <option>Route Change Request</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Description *</label>
+                    <textarea name="description" class="form-control" rows="4" placeholder="Describe the transport issue in detail..." required></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Attach Image/Evidence (Optional)</label>
+                    <div class="upload-zone" id="transport-upload-zone">
+                      <input type="file" name="image" accept="image/*" onchange="previewImage(this, 'transport-preview')"/>
+                      <i class="fas fa-camera" style="font-size:28px;color:#9ca3af;margin-bottom:8px"></i>
+                      <div style="font-size:14px;color:#6b7280">Upload evidence of the issue</div>
+                    </div>
+                    <img id="transport-preview" style="display:none;max-height:120px;border-radius:8px;margin-top:8px"/>
+                  </div>
+                  <button type="submit" class="btn btn-secondary w-100">
+                    <i class="fas fa-paper-plane"></i> Submit Transport Complaint
+                  </button>
+                </form>
+              </div>
+
+              <!-- Fees Tab -->
+              <div class="tab-content" id="tab-fees" data-group="complaint">
+                <div style="background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:14px;margin-bottom:20px;font-size:14px;color:#991b1b">
+                  <strong>💰 Fee Related Concerns</strong> — Request payment difficulty accommodations, installment plans, or report incorrect charges.
+                </div>
+                <form id="form-fees">
+                  <input type="hidden" name="category" value="fees"/>
+                  <div class="form-group">
+                    <label class="form-label">Request Type *</label>
+                    <select name="title" class="form-control" required>
+                      <option value="">Select request type</option>
+                      <option>Payment Difficulty - Request Extension</option>
+                      <option>Installment Plan Request</option>
+                      <option>Fee Waiver Application</option>
+                      <option>Scholarship Information Request</option>
+                      <option>Incorrect Fee Charge Complaint</option>
+                      <option>Refund Request</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Details / Explanation *</label>
+                    <textarea name="description" class="form-control" rows="5" placeholder="Explain your situation in detail. All information is kept confidential..." required></textarea>
+                  </div>
+                  <div style="background:#fef9f0;border-radius:10px;padding:14px;margin-bottom:18px;border:1px solid rgba(245,158,11,0.2)">
+                    <div style="font-size:13px;color:#92400e">
+                      <i class="fas fa-shield-alt"></i> <strong>Confidential</strong> — Fee complaints are handled privately by the finance department.
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-danger w-100" style="background:linear-gradient(135deg,#b91c1c,#ef4444)">
+                    <i class="fas fa-paper-plane"></i> Submit Fee Request
+                  </button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPLAINT HISTORY -->
+        <div class="col-lg-5">
+          <div class="card">
+            <div class="card-header-custom">
+              <span>📁 My Complaints</span>
+              <span id="complaint-count" class="badge-pill badge-info">Loading...</span>
+            </div>
+            <div class="card-body-custom" style="padding:0">
+              <div id="complaint-history"><div class="loading-overlay"><div class="spinner"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  requireAuth();
+  populateUserInfo();
+  initSidebar();
+  initTabs();
+
+  function previewImage(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = (e) => { preview.src = e.target.result; preview.style.display = 'block'; };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  async function loadComplaintHistory() {
+    try {
+      const res = await API.Complaints.my();
+      const complaints = res.complaints || [];
+      document.getElementById('complaint-count').textContent = complaints.length + ' total';
+
+      const container = document.getElementById('complaint-history');
+      if (complaints.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><h4>No complaints yet</h4><p>Submit your first complaint using the form.</p></div>`;
+        return;
+      }
+
+      container.innerHTML = complaints.map(c => `
+        <div class="notification-item" style="border-left: 3px solid ${c.status==='resolved'?'var(--success)':c.status==='in_progress'?'var(--primary-light)':'var(--accent)'}">
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:13px;margin-bottom:4px">${c.title}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+              ${categoryBadge(c.category)} ${statusBadge(c.status)}
+            </div>
+            ${c.admin_remark ? `<div style="font-size:12px;color:#059669;background:rgba(16,185,129,0.08);padding:6px 10px;border-radius:6px;margin-top:4px">💬 Admin: ${c.admin_remark}</div>` : ''}
+            <div style="font-size:11px;color:var(--text-muted);margin-top:4px">${authModule.formatDate(c.created_at)}</div>
+          </div>
+        </div>
+      `).join('');
+    } catch(e) {
+      document.getElementById('complaint-history').innerHTML = '<div class="alert alert-warning m-3">Could not load history.</div>';
+    }
+  }
+
+  // Generic form submission handler
+  function setupComplaintForm(formId) {
+    document.getElementById(formId).addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const btn = this.querySelector('button[type="submit"]');
+      const alert = document.getElementById('form-alert');
+      setButtonLoading(btn, true);
+
+      try {
+        const fd = new FormData(this);
+        // Identity is now hidden by default in the backend for privacy
+        // and we enforce it via UI messaging as well.
+
+        await API.Complaints.create(fd);
+        alert.className = 'alert alert-success';
+        alert.innerHTML = '✅ Complaint submitted successfully! We will look into it promptly.';
+        this.reset();
+        document.querySelectorAll('img[style*="display:block"]').forEach(img => img.style.display = 'none');
+        loadComplaintHistory();
+        showToast('Complaint submitted!', 'success');
+      } catch(err) {
+        alert.className = 'alert alert-danger';
+        alert.innerHTML = '❌ ' + err.message;
+      }
+      setButtonLoading(btn, false);
+    });
+  }
+
+  ['form-classroom', 'form-teacher', 'form-transport', 'form-fees'].forEach(setupComplaintForm);
+  loadComplaintHistory();
+</script>
+</body>
+</html>

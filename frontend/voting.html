@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Voting | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="css/main.css"/>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-logo">🤝</div><div class="sidebar-brand-text"><h6>Campus Saathi</h6><small>Your Campus Companion</small></div></div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Main Menu</span>
+      <a href="student-dashboard.html" class="nav-link-item"><div class="nav-icon">🏠</div> Dashboard</a>
+      <a href="complaints.html" class="nav-link-item"><div class="nav-icon">📋</div> Report Issue</a>
+      <a href="suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="voting.html" class="nav-link-item active"><div class="nav-icon">🗳️</div> Voting</a>
+      <a href="donations.html" class="nav-link-item"><div class="nav-icon">📦</div> Donations</a>
+      <a href="notifications.html" class="nav-link-item"><div class="nav-icon">🔔</div> Notifications</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar"><div class="avatar-circle user-initials">?</div><div><div class="user-name user-display-name">Student</div><div class="user-role user-course"></div></div></div>
+      <button onclick="authModule.logout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">🗳️ Suggestion Voting</div>
+      </div>
+      <div class="header-right">
+        <a href="notifications.html" class="header-btn"><i class="fas fa-bell"></i></a>
+        <div class="avatar-circle user-initials" style="cursor:default">?</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div style="background:linear-gradient(135deg,rgba(99,102,241,0.08),rgba(139,92,246,0.08));border:1px solid rgba(99,102,241,0.2);border-radius:14px;padding:20px 24px;margin-bottom:28px">
+        <h4 style="color:#4338ca;margin-bottom:6px">🗳️ Democratic Campus Saathi</h4>
+        <p style="color:#6b7280;margin:0;font-size:14px">Vote on admin-approved suggestions. Your vote shapes campus rules and policies. Each student gets one vote per suggestion — you can change your vote anytime.</p>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h5 style="margin:0;font-weight:700">Open Suggestions for Voting <span id="vote-count" class="badge-pill badge-info" style="font-size:13px">Loading...</span></h5>
+        <a href="suggestions.html" class="btn btn-ghost btn-sm"><i class="fas fa-plus"></i> Submit a Suggestion</a>
+      </div>
+
+      <div id="voting-list"><div class="loading-overlay"><div class="spinner"></div></div></div>
+    </main>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  requireAuth();
+  populateUserInfo();
+  initSidebar();
+
+  const categoryColors = {
+    library: '#3b82f6', academic: '#8b5cf6', uniform: '#f59e0b',
+    facilities: '#10b981', transport: '#0d9488', hostel: '#6366f1',
+    canteen: '#f97316', rules: '#ef4444', general: '#9ca3af'
+  };
+
+  async function loadVoting() {
+    const container = document.getElementById('voting-list');
+    try {
+      const res = await API.Suggestions.list();
+      const suggestions = res.suggestions || [];
+      document.getElementById('vote-count').textContent = suggestions.length + ' open';
+
+      if (suggestions.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">🗳️</div><h4>No open votes</h4><p>No suggestions are approved for voting yet. Check back soon!</p><a href="suggestions.html" class="btn btn-primary btn-sm mt-2">Submit a Suggestion</a></div>`;
+        return;
+      }
+
+      container.innerHTML = suggestions.map(s => {
+        const total = (s.support_count || 0) + (s.oppose_count || 0);
+        const supportPct = total > 0 ? Math.round((s.support_count / total) * 100) : 0;
+        const myVote = s.my_vote;
+        const color = categoryColors[s.category] || '#9ca3af';
+
+        return `
+          <div class="vote-card fade-in" id="vote-card-${s.id}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px">
+              <div style="flex:1">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+                  <span style="background:${color}20;color:${color};border-radius:8px;padding:3px 12px;font-size:12px;font-weight:700">${s.category}</span>
+                  ${myVote ? `<span style="font-size:12px;color:var(--success);font-weight:600">✔ You voted ${myVote}</span>` : ''}
+                </div>
+                <h5 style="margin:0 0 6px;font-size:17px">${s.title}</h5>
+                <p style="color:var(--text-muted);font-size:13px;margin-bottom:0;line-height:1.6">${s.description}</p>
+                <div style="font-size:12px;color:var(--text-muted);margin-top:8px">By ${s.author_name || 'Anonymous'} · ${authModule.formatDate(s.created_at)}</div>
+              </div>
+            </div>
+
+            <div class="vote-bar-wrapper">
+              <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px">
+                <span style="color:var(--success)">👍 ${s.support_count || 0} support (${supportPct}%)</span>
+                <span style="color:var(--danger)">👎 ${s.oppose_count || 0} oppose (${100-supportPct}%)</span>
+              </div>
+              <div class="vote-bar">
+                <div class="vote-bar-fill" style="width:${supportPct}%"></div>
+              </div>
+              <div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:4px">${total} total votes</div>
+            </div>
+
+            <div class="vote-actions">
+              <button onclick="castVote(${s.id}, 'support', this)"
+                class="btn-vote btn-vote-support ${myVote === 'support' ? 'voted' : ''}"
+                ${myVote === 'support' ? 'disabled' : ''}>
+                👍 Support
+              </button>
+              <button onclick="castVote(${s.id}, 'oppose', this)"
+                class="btn-vote btn-vote-oppose ${myVote === 'oppose' ? 'voted' : ''}"
+                ${myVote === 'oppose' ? 'disabled' : ''}>
+                👎 Oppose
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    } catch(e) {
+      container.innerHTML = '<div class="alert alert-danger">Could not load voting options. Please try again.</div>';
+    }
+  }
+
+  async function castVote(suggestionId, voteType, btn) {
+    btn.disabled = true;
+    btn.innerHTML = '⏳ Voting...';
+    try {
+      const res = await API.Votes.cast({ suggestion_id: suggestionId, vote_type: voteType });
+      showToast(`Voted "${voteType}" successfully!`, 'success');
+      loadVoting(); // Reload to show updated counts
+    } catch(err) {
+      showToast(err.message, 'error');
+      btn.disabled = false;
+      btn.innerHTML = voteType === 'support' ? '👍 Support' : '👎 Oppose';
+    }
+  }
+
+  loadVoting();
+</script>
+</body>
+</html>

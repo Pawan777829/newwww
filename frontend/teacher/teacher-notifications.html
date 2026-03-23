@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Send Academic Alerts | Campus Saathi</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="../css/main.css"/>
+  <style>:root { --bg-sidebar: #065f46; }</style>
+</head>
+<body>
+<div class="app-wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><div class="sidebar-logo" style="background:linear-gradient(135deg,#059669,#10b981)">🤝</div><div class="sidebar-brand-text"><h6>Campus Saathi</h6><small>Faculty Portal</small></div></div>
+    <nav class="sidebar-nav">
+      <span class="sidebar-section-title">Academic Support</span>
+      <a href="teacher-dashboard.html" class="nav-link-item"><div class="nav-icon">📊</div> Dashboard</a>
+      <a href="teacher-complaints.html" class="nav-link-item"><div class="nav-icon">📋</div> Academic Issues</a>
+      <a href="teacher-suggestions.html" class="nav-link-item"><div class="nav-icon">💡</div> Suggestions</a>
+      <a href="teacher-notifications.html" class="nav-link-item active"><div class="nav-icon">🔔</div> Send Alerts</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info-sidebar"><div class="avatar-circle id="user-avatar" style="background:linear-gradient(135deg,#059669,#10b981)">T</div><div><div class="user-name user-display-name">Teacher</div></div></div>
+      <button onclick="authModule.teacherLogout()" class="btn btn-ghost w-100 mt-3" style="font-size:13px"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <div class="main-content">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="hamburger-btn" id="hamburger-btn"><span></span><span></span><span></span></button>
+        <div class="page-title-header">🔔 Send Academic Alerts</div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header-custom"><span>📣 Create New Alert</span></div>
+            <div class="card-body-custom">
+              <form id="notif-form">
+                <div class="form-group">
+                  <label class="form-label">Alert Title</label>
+                  <input type="text" id="title" class="form-control" placeholder="e.g. Extra Class Scheduled" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Alert Type</label>
+                  <select id="type" class="form-control">
+                    <option value="info">ℹ️ Information</option>
+                    <option value="urgent">🚨 Urgent Academic Notice</option>
+                    <option value="success">✅ Achievement/Success</option>
+                    <option value="warning">⚠️ Warning/Deadline</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Target Audience</label>
+                  <select id="broadcast" class="form-control">
+                    <option value="1">All Students (Broadcast)</option>
+                    <option value="0">Specific Student (Select below)</option>
+                  </select>
+                </div>
+                <div class="form-group" id="student-select-group" style="display:none">
+                  <label class="form-label">Student ID / Roll Number</label>
+                  <input type="number" id="student_id" class="form-control" placeholder="Enter Student Database ID"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Message Content</label>
+                  <textarea id="message" class="form-control" rows="5" placeholder="Enter the detailed alert message..." required></textarea>
+                </div>
+                <button type="submit" id="submit-btn" class="btn btn-success w-100 btn-lg mt-2">
+                  <i class="fas fa-paper-plane"></i> Send Alert Now
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card">
+            <div class="card-header-custom"><span>📬 My Sent Alerts</span></div>
+            <div class="card-body-custom" style="padding:0">
+              <div id="sent-alerts-list">
+                <div style="padding:40px;text-align:center;color:var(--text-muted)">
+                  <i class="fas fa-history fa-3x mb-3" style="opacity:0.2"></i>
+                  <p>No alerts sent yet by you</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script src="../js/auth.js"></script>
+<script>
+  requireTeacher();
+  populateUserInfo();
+  initSidebar();
+
+  document.getElementById('broadcast').addEventListener('change', (e) => {
+    document.getElementById('student-select-group').style.display = e.target.value === '0' ? 'block' : 'none';
+  });
+
+  document.getElementById('notif-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    setButtonLoading(btn, true);
+
+    const data = {
+      title: document.getElementById('title').value.trim(),
+      message: document.getElementById('message').value.trim(),
+      type: document.getElementById('type').value,
+      is_broadcast: document.getElementById('broadcast').value === '1',
+      student_id: document.getElementById('broadcast').value === '0' ? document.getElementById('student_id').value : null
+    };
+
+    try {
+      await API.Notifications.send(data);
+      showToast('Alert sent successfully!', 'success');
+      document.getElementById('notif-form').reset();
+      document.getElementById('student-select-group').style.display = 'none';
+    } catch(err) {
+      showToast(err.message, 'error');
+    }
+    setButtonLoading(btn, false);
+  });
+</script>
+</body>
+</html>
